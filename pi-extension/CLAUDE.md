@@ -27,6 +27,17 @@ Protocolo, identidades, ACK, roteamento cross-PC e trust model: ver
 - `pnpm typecheck` — `tsc --noEmit`, deve passar zero erros
 - `pnpm build` — `tsc`, gera `dist/`
 - `pnpm dev` — `tsx src/index.ts`, executa direto sem build
+- `scripts/build-local.sh` — install + build + prune for a local `pi install` (see below)
+
+### Local install (`pi install <path>`)
+
+Use `scripts/build-local.sh`, not `pnpm install && pnpm build`.
+`@earendil-works/pi-coding-agent`, `@earendil-works/pi-tui` and `typebox` are
+host-provided: Pi maps them to its own copies, but a physical copy in
+`node_modules` shadows that mapping in compiled ESM and this package builds
+against 0.79.x while the host runs 1.7.x, which yields duplicate TUI classes
+and a stale SettingsManager. The script builds with them (they are the type
+source) and then removes them. A later `pnpm install` puts them back.
 
 ## Configuração do relay
 
