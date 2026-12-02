@@ -473,11 +473,25 @@ async fn handle_peer(socket: WebSocket, peer_addr: SocketAddr, state: AppState) 
                                                 .unwrap_or_else(|| "unknown".to_owned()),
                                                 _ => "unknown".to_owned(),
                                             };
-                                            warn!(
-                                                peer = %peer_short,
-                                                reason = %why,
-                                                "pi_envelope rejected"
-                                            );
+                                            // A destination that is simply not connected is the
+                                            // normal state for a closed phone app: the sender
+                                            // already receives the same `transport_error` frame,
+                                            // and the extension reannounces every minute, so a WARN
+                                            // here was ~500 lines/hour of nothing. Keep WARN for the
+                                            // reasons that mean the frame was wrong (auth, shape).
+                                            if why == "offline" {
+                                                debug!(
+                                                    peer = %peer_short,
+                                                    reason = %why,
+                                                    "pi_envelope destination offline"
+                                                );
+                                            } else {
+                                                warn!(
+                                                    peer = %peer_short,
+                                                    reason = %why,
+                                                    "pi_envelope rejected"
+                                                );
+                                            }
                                             if send_or_log(
                                                 &mut sink,
                                                 err_msg,
